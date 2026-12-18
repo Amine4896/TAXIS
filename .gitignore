@@ -1,0 +1,12 @@
+# Données volumineuses (téléchargées / régénérées par les notebooks)
+data/
+# Dépendances Node du générateur de livrables
+livrables/build/node_modules/
+# Fichiers temporaires
+.ipynb_checkpoints/
+__pycache__/
+*.pyc
+~$*
+spark-warehouse/
+metastore_db/
+derby.log

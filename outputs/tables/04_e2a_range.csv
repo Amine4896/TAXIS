@@ -1,0 +1,8 @@
+taille,mode,median_s,resultat
+100000,DataFrame en cache,0.801,15601
+250000,DataFrame en cache,1.539,38927
+500000,DataFrame en cache,3.307,78070
+1000000,DataFrame en cache,5.7,155827
+2000000,DataFrame en cache,11.518,311934
+2000000,GeoParquet (lecture disque à chaque requête),14.173,311934
+2000000,Parquet brut + ST_Point à la volée,19.838,311934

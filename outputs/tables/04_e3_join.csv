@@ -1,0 +1,19 @@
+configuration,taille,median_s,min_s,max_s,lignes_jointes
+Broadcast index join (défaut),100000,0.349,0.277,0.499,99450
+Partitionné KDB-tree + R-tree,100000,1.792,1.769,1.951,99450
+Partitionné Quadtree + Quadtree,100000,1.821,1.798,1.984,99450
+Sans optimisation spatiale,100000,3.539,3.329,3.896,99450
+Broadcast index join (défaut),250000,0.407,0.397,0.429,248677
+Partitionné KDB-tree + R-tree,250000,3.249,3.058,3.268,248677
+Partitionné Quadtree + Quadtree,250000,3.239,3.024,3.319,248677
+Sans optimisation spatiale,250000,7.411,7.242,8.058,248677
+Broadcast index join (défaut),500000,0.609,0.607,0.759,497377
+Partitionné KDB-tree + R-tree,500000,5.862,5.696,6.129,497377
+Partitionné Quadtree + Quadtree,500000,5.984,5.554,6.031,497377
+Sans optimisation spatiale,500000,15.004,14.16,15.23,497377
+Broadcast index join (défaut),1000000,1.044,0.9,1.06,994610
+Partitionné KDB-tree + R-tree,1000000,12.492,12.357,13.88,994610
+Partitionné Quadtree + Quadtree,1000000,12.533,10.868,20.166,994610
+Broadcast index join (défaut),2000000,1.745,1.663,2.025,1989235
+Partitionné KDB-tree + R-tree,2000000,33.052,25.085,36.372,1989235
+Partitionné Quadtree + Quadtree,2000000,54.898,39.587,56.219,1989235

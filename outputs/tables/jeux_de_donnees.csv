@@ -1,0 +1,6 @@
+jeu,format,geometrie,scr,enregistrements,attributs
+OpenStreetMap Maroc (Geofabrik),OSM PBF (protobuf),Nœuds (points) / chemins / relations,EPSG:4326,37058231,"id, kind, location(lon,lat), tags{map}, refs[], timestamp, version"
+Arrondissements de Casablanca (OSM),GeoPackage (GDAL depuis PBF),MultiPolygon,EPSG:4326,16,"osm_id, name, admin_level, geom"
+Kontur Population Maroc (H3 r8),GeoPackage,Polygon (hexagones H3),EPSG:3857,106932,"fid, h3, population, geom"
+POI Casablanca (dérivé OSM),GeoParquet,Point,EPSG:4326,6097,"osm_id, osm_type, name, categorie, sous_type, poids, arrondissement, geometry"
+Routes principales (OSM),GeoPackage,LineString,EPSG:4326,7599,"osm_id, name, highway, other_tags, geometry"

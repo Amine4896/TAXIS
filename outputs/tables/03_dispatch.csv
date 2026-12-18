@@ -1,0 +1,5 @@
+fenetre,demandes,taxis_libres,servis,pct_servis_par_knn,t_knn_spark_s,t_force_brute_s,km_A_maraude,min_A_maraude,kmtot_A_maraude,km_B_sequentiel,min_B_sequentiel,kmtot_B_sequentiel,km_C_knn,min_C_knn,kmtot_C_knn,gain_C_vs_A_pct,gain_C_vs_B_pct
+Mon 02/11 08h00,5834,4015,4015,79.7,2.77,0.9,2.73,12.58,10946.38,1.87,8.64,7513.57,1.14,5.24,4560.18,58.3,39.3
+Tue 03/11 13h00,4458,4682,4458,78.2,1.93,1.17,1.96,6.52,8722.74,0.82,2.73,3649.43,0.78,2.61,3484.13,60.1,4.5
+Thu 05/11 18h00,5840,5471,5471,71.8,1.85,1.73,2.17,10.02,11872.42,1.09,5.02,5952.8,0.98,4.5,5334.79,55.1,10.4
+Sat 07/11 23h00,1972,2810,1972,86.7,1.4,0.35,1.69,3.37,3325.43,0.31,0.62,612.86,0.29,0.58,567.59,82.9,7.4

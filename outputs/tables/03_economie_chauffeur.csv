@@ -1,0 +1,4 @@
+strategie,km_en_charge,km_a_vide,taux_km_vide_pct,recette_par_km_roule,marge_par_course_dh
+A — Maraude,5.54,2.14,27.8,3.04,14.88
+B — Séquentiel,5.54,1.02,15.6,3.56,16.11
+C — KNN,5.54,0.8,12.6,3.68,16.36

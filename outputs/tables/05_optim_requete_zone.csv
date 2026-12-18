@@ -1,0 +1,4 @@
+ecriture,median_s,resultat,acceleration_vs_A
+A — Filtre ST_Contains(polygone littéral),10.516,311934,1.0
+B — Pré-filtre par l'emprise (ST_Intersects bbox) + ST_Contains,7.077,311934,1.5
+C — Jointure broadcast avec la table (1 polygone),0.785,311934,13.4

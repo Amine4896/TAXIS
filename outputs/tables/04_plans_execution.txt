@@ -1,0 +1,144 @@
+============================== E2_geoparquet_range
+Filter  **org.apache.spark.sql.sedona_sql.expressions.ST_Contains**
++- FileScan geoparquet [trip_id#4580L,pickup_datetime#4581,dropoff_datetime#4582,jour_semaine#4583,hour#4584,pickup_lon#4585,pickup_lat#4586,dropoff_lon#4587,dropoff_lat#4588,motif#4589,passagers#4590,dist_vol_km#4591,dist_route_km#4592,duree_min#4593,prix_dh#4594,tarif_nuit#4595,pickup_geom#4596,dropoff_geom#4597,pickup_geom_bbox#4598,dropoff_geom_bbox#4599] Batched: false, DataFilters: [ **org.apache.spark.sql.sedona_sql.expressions.ST_Contains**  ], Format: GeoParquet with spatial filter [pickup_geom INTERSECTS MULTIPOLYGON (((-7.6150666 33.5831569, -7...., Location: InMemoryFileIndex(1 paths)[file:/opt/workspace/projet_taxi/data/processed/trips], PartitionFilters: [], PushedFilters: [], ReadSchema: struct<trip_id:bigint,pickup_datetime:timestamp_ntz,dropoff_datetime:timestamp_ntz,jour_semaine:t...
+
+
+============================== E3_Broadcast index join (défaut)
+AdaptiveSparkPlan isFinalPlan=false
++- HashAggregate(keys=[arrondissement#56], functions=[count(1)], output=[arrondissement#56, c#11830L])
+   +- Exchange hashpartitioning(arrondissement#56, 16), ENSURE_REQUIREMENTS, [plan_id=6604]
+      +- HashAggregate(keys=[arrondissement#56], functions=[partial_count(1)], output=[arrondissement#56, count#12654L])
+         +- Project [arrondissement#56]
+            +- BroadcastIndexJoin pickup_geom#50: geometry, RightSide, RightSide, Inner, CONTAINS, false ST_CONTAINS(geometry#57, pickup_geom#50)
+               :- InMemoryTableScan [pickup_geom#50]
+               :     +- InMemoryRelation [trip_id#34L, hour#38, prix_dh#48, pickup_geom#50, dropoff_geom#51], StorageLevel(disk, memory, deserialized, 1 replicas)
+               :           +- AdaptiveSparkPlan isFinalPlan=true
+                              +- == Final Plan ==
+                                 ResultQueryStage 1
+                                 +- ShuffleQueryStage 0
+                                    +- Exchange RoundRobinPartitioning(16), REPARTITION_BY_NUM, [plan_id=6114]
+                                       +- *(1) Filter (isnotnull(trip_id#34L) AND ((trip_id#34L % 4) = 0))
+                                          +- FileScan geoparquet [trip_id#34L,hour#38,prix_dh#48,pickup_geom#50,dropoff_geom#51] Batched: false, DataFilters: [isnotnull(trip_id#34L), ((trip_id#34L % 4) = 0)], Format: GeoParquet, Location: InMemoryFileIndex(1 paths)[file:/opt/workspace/projet_taxi/data/processed/trips], PartitionFilters: [], PushedFilters: [IsNotNull(trip_id)], ReadSchema: struct<trip_id:bigint,hour:tinyint,prix_dh:double,pickup_geom:binary,dropoff_geom:binary>
+                              +- == Initial Plan ==
+                                 Exchange RoundRobinPartitioning(16), REPARTITION_BY_NUM, [plan_id=6085]
+                                 +- Filter (isnotnull(trip_id#34L) AND ((trip_id#34L % 4) = 0))
+                                    +- FileScan geoparquet [trip_id#34L,hour#38,prix_dh#48,pickup_geom#50,dropoff_geom#51] Batched: false, DataFilters: [isnotnull(trip_id#34L), ((trip_id#34L % 4) = 0)], Format: GeoParquet, Location: InMemoryFileIndex(1 paths)[file:/opt/workspace/projet_taxi/data/processed/trips], PartitionFilters: [], PushedFilters: [IsNotNull(trip_id)], ReadSchema: struct<trip_id:bigint,hour:tinyint,prix_dh:double,pickup_geom:binary,dropoff_geom:binary>
+               +- SpatialIndex geometry#57: geometry, RTREE, false, false, false
+                  +- InMemoryTableScan [arrondissement#56, geometry#57]
+                        +- InMemoryRelation [arrondissement#56, geometry#57], StorageLevel(disk, memory, deserialized, 1 replicas)
+                              +- FileScan geoparquet [arrondissement#56,geometry#57] Batched: false, DataFilters: [], Format: GeoParquet, Location: InMemoryFileIndex(1 paths)[file:/opt/workspace/projet_taxi/data/processed/arrondissements], PartitionFilters: [], PushedFilters: [], ReadSchema: struct<arrondissement:string,geometry:binary>
+
+
+============================== E3_Partitionné KDB-tree + R-tree
+AdaptiveSparkPlan isFinalPlan=false
++- HashAggregate(keys=[arrondissement#56], functions=[count(1)], output=[arrondissement#56, c#12655L])
+   +- Exchange hashpartitioning(arrondissement#56, 16), ENSURE_REQUIREMENTS, [plan_id=7000]
+      +- HashAggregate(keys=[arrondissement#56], functions=[partial_count(1)], output=[arrondissement#56, count#13479L])
+         +- Project [arrondissement#56]
+            +- RangeJoin pickup_geom#50: geometry, geometry#57: geometry, WITHIN
+               :- InMemoryTableScan [pickup_geom#50]
+               :     +- InMemoryRelation [trip_id#34L, hour#38, prix_dh#48, pickup_geom#50, dropoff_geom#51], StorageLevel(disk, memory, deserialized, 1 replicas)
+               :           +- AdaptiveSparkPlan isFinalPlan=true
+                              +- == Final Plan ==
+                                 ResultQueryStage 1
+                                 +- ShuffleQueryStage 0
+                                    +- Exchange RoundRobinPartitioning(16), REPARTITION_BY_NUM, [plan_id=6114]
+                                       +- *(1) Filter (isnotnull(trip_id#34L) AND ((trip_id#34L % 4) = 0))
+                                          +- FileScan geoparquet [trip_id#34L,hour#38,prix_dh#48,pickup_geom#50,dropoff_geom#51] Batched: false, DataFilters: [isnotnull(trip_id#34L), ((trip_id#34L % 4) = 0)], Format: GeoParquet, Location: InMemoryFileIndex(1 paths)[file:/opt/workspace/projet_taxi/data/processed/trips], PartitionFilters: [], PushedFilters: [IsNotNull(trip_id)], ReadSchema: struct<trip_id:bigint,hour:tinyint,prix_dh:double,pickup_geom:binary,dropoff_geom:binary>
+                              +- == Initial Plan ==
+                                 Exchange RoundRobinPartitioning(16), REPARTITION_BY_NUM, [plan_id=6085]
+                                 +- Filter (isnotnull(trip_id#34L) AND ((trip_id#34L % 4) = 0))
+                                    +- FileScan geoparquet [trip_id#34L,hour#38,prix_dh#48,pickup_geom#50,dropoff_geom#51] Batched: false, DataFilters: [isnotnull(trip_id#34L), ((trip_id#34L % 4) = 0)], Format: GeoParquet, Location: InMemoryFileIndex(1 paths)[file:/opt/workspace/projet_taxi/data/processed/trips], PartitionFilters: [], PushedFilters: [IsNotNull(trip_id)], ReadSchema: struct<trip_id:bigint,hour:tinyint,prix_dh:double,pickup_geom:binary,dropoff_geom:binary>
+               +- InMemoryTableScan [arrondissement#56, geometry#57]
+                     +- InMemoryRelation [arrondissement#56, geometry#57], StorageLevel(disk, memory, deserialized, 1 replicas)
+                           +- FileScan geoparquet [arrondissement#56,geometry#57] Batched: false, DataFilters: [], Format: GeoParquet, Location: InMemoryFileIndex(1 paths)[file:/opt/workspace/projet_taxi/data/processed/arrondissements], PartitionFilters: [], PushedFilters: [], ReadSchema: struct<arrondissement:string,geometry:binary>
+
+
+============================== E3_Partitionné Quadtree + Quadtree
+AdaptiveSparkPlan isFinalPlan=false
++- HashAggregate(keys=[arrondissement#56], functions=[count(1)], output=[arrondissement#56, c#13480L])
+   +- Exchange hashpartitioning(arrondissement#56, 16), ENSURE_REQUIREMENTS, [plan_id=7444]
+      +- HashAggregate(keys=[arrondissement#56], functions=[partial_count(1)], output=[arrondissement#56, count#14304L])
+         +- Project [arrondissement#56]
+            +- RangeJoin pickup_geom#50: geometry, geometry#57: geometry, WITHIN
+               :- InMemoryTableScan [pickup_geom#50]
+               :     +- InMemoryRelation [trip_id#34L, hour#38, prix_dh#48, pickup_geom#50, dropoff_geom#51], StorageLevel(disk, memory, deserialized, 1 replicas)
+               :           +- AdaptiveSparkPlan isFinalPlan=true
+                              +- == Final Plan ==
+                                 ResultQueryStage 1
+                                 +- ShuffleQueryStage 0
+                                    +- Exchange RoundRobinPartitioning(16), REPARTITION_BY_NUM, [plan_id=6114]
+                                       +- *(1) Filter (isnotnull(trip_id#34L) AND ((trip_id#34L % 4) = 0))
+                                          +- FileScan geoparquet [trip_id#34L,hour#38,prix_dh#48,pickup_geom#50,dropoff_geom#51] Batched: false, DataFilters: [isnotnull(trip_id#34L), ((trip_id#34L % 4) = 0)], Format: GeoParquet, Location: InMemoryFileIndex(1 paths)[file:/opt/workspace/projet_taxi/data/processed/trips], PartitionFilters: [], PushedFilters: [IsNotNull(trip_id)], ReadSchema: struct<trip_id:bigint,hour:tinyint,prix_dh:double,pickup_geom:binary,dropoff_geom:binary>
+                              +- == Initial Plan ==
+                                 Exchange RoundRobinPartitioning(16), REPARTITION_BY_NUM, [plan_id=6085]
+                                 +- Filter (isnotnull(trip_id#34L) AND ((trip_id#34L % 4) = 0))
+                                    +- FileScan geoparquet [trip_id#34L,hour#38,prix_dh#48,pickup_geom#50,dropoff_geom#51] Batched: false, DataFilters: [isnotnull(trip_id#34L), ((trip_id#34L % 4) = 0)], Format: GeoParquet, Location: InMemoryFileIndex(1 paths)[file:/opt/workspace/projet_taxi/data/processed/trips], PartitionFilters: [], PushedFilters: [IsNotNull(trip_id)], ReadSchema: struct<trip_id:bigint,hour:tinyint,prix_dh:double,pickup_geom:binary,dropoff_geom:binary>
+               +- InMemoryTableScan [arrondissement#56, geometry#57]
+                     +- InMemoryRelation [arrondissement#56, geometry#57], StorageLevel(disk, memory, deserialized, 1 replicas)
+                           +- FileScan geoparquet [arrondissement#56,geometry#57] Batched: false, DataFilters: [], Format: GeoParquet, Location: InMemoryFileIndex(1 paths)[file:/opt/workspace/projet_taxi/data/processed/arrondissements], PartitionFilters: [], PushedFilters: [], ReadSchema: struct<arrondissement:string,geometry:binary>
+
+
+============================== E3_Sans optimisation spatiale
+AdaptiveSparkPlan isFinalPlan=false
++- HashAggregate(keys=[arrondissement#56], functions=[count(1)], output=[arrondissement#56, c#14305L])
+   +- Exchange hashpartitioning(arrondissement#56, 16), ENSURE_REQUIREMENTS, [plan_id=8038]
+      +- HashAggregate(keys=[arrondissement#56], functions=[partial_count(1)], output=[arrondissement#56, count#15129L])
+         +- Project [arrondissement#56]
+            +- BroadcastNestedLoopJoin BuildRight, Inner,  **org.apache.spark.sql.sedona_sql.expressions.ST_Contains**
+               :- InMemoryTableScan [pickup_geom#50]
+               :     +- InMemoryRelation [trip_id#34L, hour#38, prix_dh#48, pickup_geom#50, dropoff_geom#51], StorageLevel(disk, memory, deserialized, 1 replicas)
+               :           +- AdaptiveSparkPlan isFinalPlan=true
+                              +- == Final Plan ==
+                                 ResultQueryStage 1
+                                 +- ShuffleQueryStage 0
+                                    +- Exchange RoundRobinPartitioning(16), REPARTITION_BY_NUM, [plan_id=6114]
+                                       +- *(1) Filter (isnotnull(trip_id#34L) AND ((trip_id#34L % 4) = 0))
+                                          +- FileScan geoparquet [trip_id#34L,hour#38,prix_dh#48,pickup_geom#50,dropoff_geom#51] Batched: false, DataFilters: [isnotnull(trip_id#34L), ((trip_id#34L % 4) = 0)], Format: GeoParquet, Location: InMemoryFileIndex(1 paths)[file:/opt/workspace/projet_taxi/data/processed/trips], PartitionFilters: [], PushedFilters: [IsNotNull(trip_id)], ReadSchema: struct<trip_id:bigint,hour:tinyint,prix_dh:double,pickup_geom:binary,dropoff_geom:binary>
+                              +- == Initial Plan ==
+                                 Exchange RoundRobinPartitioning(16), REPARTITION_BY_NUM, [plan_id=6085]
+                                 +- Filter (isnotnull(trip_id#34L) AND ((trip_id#34L % 4) = 0))
+                                    +- FileScan geoparquet [trip_id#34L,hour#38,prix_dh#48,pickup_geom#50,dropoff_geom#51] Batched: false, DataFilters: [isnotnull(trip_id#34L), ((trip_id#34L % 4) = 0)], Format: GeoParquet, Location: InMemoryFileIndex(1 paths)[file:/opt/workspace/projet_taxi/data/processed/trips], PartitionFilters: [], PushedFilters: [IsNotNull(trip_id)], ReadSchema: struct<trip_id:bigint,hour:tinyint,prix_dh:double,pickup_geom:binary,dropoff_geom:binary>
+               +- BroadcastExchange IdentityBroadcastMode, [plan_id=8033]
+                  +- InMemoryTableScan [arrondissement#56, geometry#57]
+                        +- InMemoryRelation [arrondissement#56, geometry#57], StorageLevel(disk, memory, deserialized, 1 replicas)
+                              +- FileScan geoparquet [arrondissement#56,geometry#57] Batched: false, DataFilters: [], Format: GeoParquet, Location: InMemoryFileIndex(1 paths)[file:/opt/workspace/projet_taxi/data/processed/arrondissements], PartitionFilters: [], PushedFilters: [], ReadSchema: struct<arrondissement:string,geometry:binary>
+
+
+============================== E4_knn
+AdaptiveSparkPlan isFinalPlan=false
++- Project [rid#20409L, oid#20410L]
+   +- BroadcastQuerySideKNNJoin pickup_geom#50: geometry, dropoff_geom#23715: geometry, LeftSide, Inner, 5, false, KNN, false
+      :- GlobalLimit 50000, 0
+      :  +- Exchange SinglePartition, ENSURE_REQUIREMENTS, [plan_id=13189]
+      :     +- LocalLimit 50000
+      :        +- Project [trip_id#34L AS rid#20409L, pickup_geom#50]
+      :           +- InMemoryTableScan [pickup_geom#50, trip_id#34L]
+      :                 +- InMemoryRelation [trip_id#34L, hour#38, prix_dh#48, pickup_geom#50, dropoff_geom#51], StorageLevel(disk, memory, deserialized, 1 replicas)
+      :                       +- AdaptiveSparkPlan isFinalPlan=true
+                                 +- == Final Plan ==
+                                    ResultQueryStage 1
+                                    +- ShuffleQueryStage 0
+                                       +- Exchange RoundRobinPartitioning(16), REPARTITION_BY_NUM, [plan_id=101]
+                                          +- FileScan geoparquet [trip_id#34L,hour#38,prix_dh#48,pickup_geom#50,dropoff_geom#51] Batched: false, DataFilters: [], Format: GeoParquet, Location: InMemoryFileIndex(1 paths)[file:/opt/workspace/projet_taxi/data/processed/trips], PartitionFilters: [], PushedFilters: [], ReadSchema: struct<trip_id:bigint,hour:tinyint,prix_dh:double,pickup_geom:binary,dropoff_geom:binary>
+                                 +- == Initial Plan ==
+                                    Exchange RoundRobinPartitioning(16), REPARTITION_BY_NUM, [plan_id=101]
+                                    +- FileScan geoparquet [trip_id#34L,hour#38,prix_dh#48,pickup_geom#50,dropoff_geom#51] Batched: false, DataFilters: [], Format: GeoParquet, Location: InMemoryFileIndex(1 paths)[file:/opt/workspace/projet_taxi/data/processed/trips], PartitionFilters: [], PushedFilters: [], ReadSchema: struct<trip_id:bigint,hour:tinyint,prix_dh:double,pickup_geom:binary,dropoff_geom:binary>
+      +- GlobalLimit 200000, 0
+         +- Exchange SinglePartition, ENSURE_REQUIREMENTS, [plan_id=13191]
+            +- LocalLimit 200000
+               +- Project [trip_id#23698L AS oid#20410L, dropoff_geom#23715]
+                  +- Filter (isnotnull(trip_id#23698L) AND ((trip_id#23698L % 7) = 3))
+                     +- InMemoryTableScan [dropoff_geom#23715, trip_id#23698L], [isnotnull(trip_id#23698L), ((trip_id#23698L % 7) = 3)]
+                           +- InMemoryRelation [trip_id#23698L, hour#23702, prix_dh#23712, pickup_geom#23714, dropoff_geom#23715], StorageLevel(disk, memory, deserialized, 1 replicas)
+                                 +- AdaptiveSparkPlan isFinalPlan=true
+                                    +- == Final Plan ==
+                                       ResultQueryStage 1
+                                       +- ShuffleQueryStage 0
+                                          +- Exchange RoundRobinPartitioning(16), REPARTITION_BY_NUM, [plan_id=101]
+                                             +- FileScan geoparquet [trip_id#34L,hour#38,prix_dh#48,pickup_geom#50,dropoff_geom#51] Batched: false, DataFilters: [], Format: GeoParquet, Location: InMemoryFileIndex(1 paths)[file:/opt/workspace/projet_taxi/data/processed/trips], PartitionFilters: [], PushedFilters: [], ReadSchema: struct<trip_id:bigint,hour:tinyint,prix_dh:double,pickup_geom:binary,dropoff_geom:binary>
+                                    +- == Initial Plan ==
+                                       Exchange RoundRobinPartitioning(16), REPARTITION_BY_NUM, [plan_id=101]
+                                       +- FileScan geoparquet [trip_id#34L,hour#38,prix_dh#48,pickup_geom#50,dropoff_geom#51] Batched: false, DataFilters: [], Format: GeoParquet, Location: InMemoryFileIndex(1 paths)[file:/opt/workspace/projet_taxi/data/processed/trips], PartitionFilters: [], PushedFilters: [], ReadSchema: struct<trip_id:bigint,hour:tinyint,prix_dh:double,pickup_geom:binary,dropoff_geom:binary>
+
+

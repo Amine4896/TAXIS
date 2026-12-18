@@ -1,0 +1,3 @@
+protocole,median_s
+Même DataFrame ré-exécuté (shuffle réutilisé),0.037
+Nouveau plan à chaque exécution,37.853
